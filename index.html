@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HỆ THỐNG QUẢN TRỊ CÔNG TY TRUYỀN THÔNG NOVA TECH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/styles/main.css?v=rec3" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-card">
+        <div class="loading-spinner"></div>
+        <div><strong>NOVA TECH ENTERPRISE 3D</strong></div>
+        <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Đang khởi tạo tòa nhà 4 tầng, 12 khu vực &amp; 46 nhân sự...</div>
+      </div>
+    </div>
+    <div id="canvas-container"></div>
+
+    <header class="hud-topbar">
+      <div class="brand-card">
+        <div class="brand-logo">N</div>
+        <div>
+          <div class="brand-title">NOVA TECH · QUẢN TRỊ TRUYỀN THÔNG</div>
+          <div class="brand-subtitle">12 Khu vực · 46 Nhân sự · 7 AI Agent</div>
+        </div>
+      </div>
+
+      <div id="enterprise-kpi-bar" class="enterprise-kpi-bar"></div>
+
+      <div class="camera-controls">
+        <button id="toggle-clean-hud-btn" class="hud-btn" style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff;" title="Thu gọn toàn bộ bảng xung quanh để quay video sạch đẹp (Phím H)">🎥 Gọn màn hình</button>
+        <button id="quick-record-3d-btn" class="hud-btn" style="background: linear-gradient(135deg, #dc2626, #f97316); color: #fff;" title="Ghi hình trực tiếp mô hình 3D (ưu tiên .mp4, dự phòng .webm)">⏺️ Quay 3D</button>
+        <select id="record-mode-select" class="hud-btn" title="Chọn Tab để thu đủ giọng đọc AI MC NOVA, hoặc Canvas để chỉ ghi hình 3D sạch" style="max-width:155px; padding:4px 6px;">
+          <option value="tab">🎙️ Quay có Tiếng (Tab)</option>
+          <option value="canvas">🎥 Quay sạch 3D (Không tiếng)</option>
+        </select>
+        <select id="record-quality-select" class="hud-btn" title="Chất lượng video xuất ra" style="max-width:120px; padding:4px 6px;">
+          <option value="720p">720p · Nhẹ dễ gửi</option>
+          <option value="1080p">1080p · Sắc nét</option>
+        </select>
+        <select id="record-format-select" class="hud-btn" title="Định dạng video xuất ra" style="max-width:118px; padding:4px 6px;">
+          <option value="webm">WebM · Ổn định</option>
+          <option value="mp4">MP4 · Thử nghiệm</option>
+        </select>
+        <button id="record-full-demo-btn" class="hud-btn" style="background: linear-gradient(135deg, #be123c, #e11d48); color: #fff;" title="Quay trọn bộ 18 cảnh Demo Vui Nhộn + tự xuất file phụ đề .srt">⏺️ Quay trọn bộ</button>
+        <button id="toggle-health-hud-btn" class="hud-btn" title="Bật/tắt Bảng Chỉ Số Sức Khỏe Doanh Nghiệp">❤️ Sức khỏe DN</button>
+        <button id="open-sim-panel-btn" class="hud-btn active" style="background: linear-gradient(135deg, #0f766e, #06b6d4); color: #fff;">⚡ Mô phỏng HĐ</button>
+        <button id="open-video-studio-btn" class="hud-btn active" style="background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff;">🎬 Xưởng Video AI</button>
+        <button id="open-dept-panel-btn" class="hud-btn active">📊 Nghiệp vụ</button>
+        <button id="open-staff-dir-btn" class="hud-btn">👥 46 Nhân sự</button>
+        <button id="open-cine-tour-btn" class="hud-btn active" style="background: linear-gradient(135deg, #1e3a8a, #06b6d4); color: #fff;" title="Chế độ Video Giới thiệu Doanh nghiệp 110 giây (NOVA TOUR GUIDE)">🎥 Video 110s</button>
+        <button id="open-fun-demo-btn" class="hud-btn" style="background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;" title="Chạy Demo Tự động Giọng AI Vui Nhộn (3D ẩn chuột → Quản trị hiện chuột chỉ từng phần)">🎭 Demo Vui Nhộn</button>
+        <button id="toggle-tour-btn" class="hud-btn tour-btn" title="Bật Chế độ Tham quan Tự động NOVA TECH để quay video">🎬 Tham quan NOVA TECH</button>
+        <button id="toggle-weather-btn" class="hud-btn" title="Chuyển 4 Mùa & Thời tiết: Mùa Hạ / Xuân Anh Đào / Thu Lá Vàng / Đông Tuyết Rơi / Mưa Pixel">☀️ Mùa Hạ</button>
+        <button id="toggle-atmosphere-btn" class="hud-btn" title="Chuyển không khí Ban ngày / Hoàng hôn / Ban đêm">☀️ Ban ngày</button>
+        <button class="hud-btn active" data-camera-preset="isometric">Toàn cảnh</button>
+        <button class="hud-btn" data-camera-preset="top">Trên xuống</button>
+        <button class="hud-btn" data-camera-preset="front">Chính diện</button>
+      </div>
+    </header>
+
+    <div id="floor-switcher" class="floor-switcher" role="group" aria-label="Chọn tầng NOVA Tech Tower">
+      <button class="hud-btn active" data-floor="0">🏢 Cả tòa nhà</button>
+      <button class="hud-btn" data-floor="1">Tầng 1</button>
+      <button class="hud-btn" data-floor="2">Tầng 2</button>
+      <button class="hud-btn" data-floor="3">Tầng 3</button>
+      <button class="hud-btn" data-floor="4">Tầng 4</button>
+      <select id="city-landmark-select" class="city-landmark-select" title="Bay camera khám phá các địa danh xung quanh thành phố Pixel">
+        <option value="nova-hq">🗺️ Khám phá Thành phố...</option>
+      </select>
+    </div>
+
+    <section id="enterprise-health-hud" class="enterprise-health-hud hidden" aria-label="Bảng chỉ số sức khỏe doanh nghiệp"></section>
+
+    <div id="subtitle-bar" class="subtitle-bar hidden" aria-live="polite"></div>
+    <div id="demo-virtual-cursor" class="demo-virtual-cursor hidden" aria-hidden="true"></div>
+    <div id="outdoor-callout" class="outdoor-callout hidden" aria-live="polite"></div>
+
+    <section id="sim-panel" class="sim-panel hidden" aria-label="Mô phỏng Hoạt động NOVA TECH">
+      <div class="sim-panel-head">
+        <strong>⚡ MÔ PHỎNG HOẠT ĐỘNG NOVA TECH <span class="sim-demo-badge">DEMO</span></strong>
+        <button id="sim-close-btn" class="hud-btn" style="padding:2px 7px;">✕</button>
+      </div>
+      <select id="sim-scenario-select" class="task-select" style="width:100%; margin:6px 0;"></select>
+      <div class="sim-controls-row">
+        <button id="sim-start-btn" class="hud-btn active">▶ Bắt đầu</button>
+        <button id="sim-pause-btn" class="hud-btn">⏸ Tạm dừng</button>
+        <button id="sim-reset-btn" class="hud-btn">↺ Đặt lại</button>
+        <button id="sim-speed-btn" class="hud-btn">⏩ Tốc độ: 1x</button>
+        <button id="sim-audio-btn" class="hud-btn active">🔊 Âm thanh: BẬT</button>
+      </div>
+      <div class="tour-progress-track" style="margin:7px 0;">
+        <div id="sim-progress-fill" class="tour-progress-fill" style="width:0%;"></div>
+      </div>
+      <div id="sim-log-list" class="sim-log-list">
+        <em>Chọn tình huống và nhấn <b>▶ Bắt đầu</b> để xem nhân sự di chuyển phối hợp &amp; nghe hội thoại.</em>
+      </div>
+    </section>
+
+    <div id="rec-status-pill" class="rec-status-pill hidden" aria-live="polite">
+      <span id="rec-status-timer" class="rec-status-timer">● REC · 00:00</span>
+      <span id="rec-status-format" class="rec-status-format">MP4 · 720p</span>
+      <button id="rec-stop-pill-btn" class="hud-btn" style="padding:2px 8px; font-size:11px; background:#dc2626; color:#fff;">⏹ Dừng</button>
+    </div>
+
+    <section id="cine-overlay" class="tour-overlay compact hidden" aria-label="Cinematic Tour 110 giây">
+      <div class="tour-header-row">
+        <span id="cine-badge" class="tour-badge">Cảnh 1/7 · 0–12s</span>
+        <div class="tour-controls">
+          <button id="cine-restart-btn" class="hud-btn">↺</button>
+          <button id="cine-pause-btn" class="hud-btn">⏸</button>
+          <button id="cine-skip-btn" class="hud-btn">⏭</button>
+          <button id="cine-speed-btn" class="hud-btn">1x</button>
+          <button id="cine-voice-btn" class="hud-btn active">🔊</button>
+          <button id="cine-sub-btn" class="hud-btn active">💬</button>
+          <button id="cine-hud-btn" class="hud-btn active">👁️</button>
+          <button id="cine-fs-btn" class="hud-btn">⛶</button>
+          <button id="cine-compact-btn" class="hud-btn" title="Mở rộng / Thu gọn bảng">▾</button>
+          <button id="cine-exit-btn" class="hud-btn">✕</button>
+        </div>
+      </div>
+      <div id="cine-title" class="tour-title">HỆ THỐNG QUẢN TRỊ CÔNG TY TRUYỀN THÔNG NOVA TECH</div>
+      <div id="cine-desc" class="tour-desc"></div>
+      <div class="tour-progress-track">
+        <div id="cine-progress-fill" class="tour-progress-fill"></div>
+      </div>
+    </section>
+
+    <section id="tour-overlay" class="tour-overlay compact hidden" aria-label="Chế độ Tham quan 3D Tự động">
+      <div class="tour-header-row">
+        <span id="tour-step-badge" class="tour-badge">Cảnh 01/11</span>
+        <div class="tour-controls">
+          <button id="tour-prev-btn" class="hud-btn">⏮</button>
+          <button id="tour-pause-btn" class="hud-btn">⏸</button>
+          <button id="tour-next-btn" class="hud-btn">⏭</button>
+          <button id="tour-hide-hud-btn" class="hud-btn active" title="Ẩn các bảng xung quanh">🎥</button>
+          <button id="tour-labels-btn" class="hud-btn" title="Bật/tắt tên nhân viên">🏷️</button>
+          <button id="tour-voice-btn" class="hud-btn active">🔊</button>
+          <input id="tour-volume-slider" type="range" min="0" max="1" step="0.05" value="0.85" title="Âm lượng thuyết minh" style="width:54px; accent-color:#06b6d4;" />
+          <button id="tour-fullscreen-btn" class="hud-btn" title="Toàn màn hình">⛶</button>
+          <button id="tour-compact-btn" class="hud-btn" title="Mở rộng / Thu gọn bảng">▾</button>
+          <button id="tour-exit-btn" class="hud-btn">✕</button>
+        </div>
+      </div>
+      <div id="tour-step-title" class="tour-title">HỆ THỐNG QUẢN TRỊ CÔNG TY TRUYỀN THÔNG NOVA TECH</div>
+      <div id="tour-step-desc" class="tour-desc"></div>
+      <div class="tour-progress-track">
+        <div id="tour-progress-fill" class="tour-progress-fill"></div>
+      </div>
+    </section>
+
+    <aside id="zone-sidebar" class="zone-sidebar">
+      <div class="sidebar-collapse-head">
+        <div class="zone-sidebar-title" style="margin-bottom:0;">12 Khu vực</div>
+        <button id="toggle-zone-sidebar-btn" class="hud-btn sidebar-mini-btn" title="Thu gọn / Mở rộng danh sách khu vực">◀</button>
+      </div>
+      <div id="zone-list" class="zone-list"></div>
+    </aside>
+
+    <aside id="agent-sidebar" class="agent-sidebar">
+      <div class="sidebar-collapse-head">
+        <div class="zone-sidebar-title" style="margin-bottom:0;">7 AI Agent &amp; Nhân sự</div>
+        <button id="toggle-agent-sidebar-btn" class="hud-btn sidebar-mini-btn" title="Thu gọn / Mở rộng bảng AI Agent & Nhân sự">▶</button>
+      </div>
+      <div class="staff-search-box">
+        <input id="staff-search-input" class="task-input" type="search" placeholder="🔍 Tìm mã NV, tên, chức vụ..." />
+        <select id="staff-filter-select" class="task-select">
+          <option value="all">👥 Tất cả (46 NV)</option>
+          <option value="lead">⭐ Trưởng phòng &amp; Giám đốc</option>
+          <option value="working">⚡ Đang làm việc / Điều hành</option>
+          <option value="walking">🚶 Đang di chuyển / Họp</option>
+          <option value="kv1-reception">KV 1 · Sảnh Lễ Tân</option>
+          <option value="kv2-director">KV 2 · Phòng Giám Đốc</option>
+          <option value="kv3-sales">KV 3 · Kinh Doanh</option>
+          <option value="kv4-crm">KV 4 · Khách Hàng (CRM)</option>
+          <option value="kv5-marketing">KV 5 · Marketing</option>
+          <option value="kv6-finance">KV 6 · Tài Chính</option>
+          <option value="kv7-hr">KV 7 · Nhân Sự</option>
+          <option value="kv8-technical">KV 8 · Kỹ Thuật</option>
+          <option value="kv9-meeting">KV 9 · Phòng Họp</option>
+          <option value="kv10-lounge">KV 10 · Làm Việc Chung</option>
+          <option value="kv11-studio">KV 11 · Studio Quay Phim</option>
+          <option value="kv12-postprod">KV 12 · Dựng Phim &amp; VFX</option>
+        </select>
+        <div id="staff-filter-status" class="staff-filter-status"></div>
+        <div id="staff-search-results" class="staff-search-results"></div>
+      </div>
+      <div id="agent-list" class="agent-list"></div>
+      <div id="agent-detail" class="agent-detail-box">
+        Nhấp vào <strong>Khu vực</strong>, <strong>AI Agent</strong> hoặc <strong>nhân viên (46 người)</strong> để xem chi tiết &amp; nghe hội thoại mô phỏng.
+      </div>
+    </aside>
+
+    <section id="task-console" class="task-console">
+      <div class="task-console-header">
+        <div class="zone-sidebar-title" style="margin-bottom: 0">
+          Điều phối Liên phòng ban
+        </div>
+        <div class="task-console-actions">
+          <button id="toggle-patrol-btn" class="hud-btn active">Tự động: BẬT</button>
+          <button id="run-demo-btn" class="hud-btn active">Báo cáo Tháng</button>
+          <button id="export-report-btn" class="hud-btn" title="Sao chép & tải xuống báo cáo Markdown">📄 Xuất BC</button>
+          <button id="daily-digest-zalo-btn" class="hud-btn digest-btn" title="NOVA Daily Digest: Tổng hợp công việc 7 phòng ban cuối ngày & gửi ngay về Zalo">📰 Tổng hợp ngày &amp; Gửi Zalo</button>
+          <button id="send-zalo-btn" class="hud-btn zalo-btn" title="Gửi báo cáo tổng hợp về Zalo">💬 Gửi Zalo</button>
+          <button id="config-zalo-btn" class="hud-btn" title="Cấu hình kết nối Zalo Bot">⚙️ Cấu hình Zalo</button>
+          <button id="config-ai-btn" class="hud-btn ai-btn" title="Cấu hình Trí tuệ AI thật (Google Gemini API) cho 7 Agent">🧠 AI: Mô phỏng</button>
+          <button id="reset-agents-btn" class="hud-btn">Đặt lại</button>
+          <button id="toggle-console-btn" class="hud-btn" title="Mở rộng / Thu gọn nhật ký">Mở rộng ▴</button>
+        </div>
+      </div>
+      <div id="task-log" class="task-log"></div>
+      <div class="task-input-row">
+        <select id="workflow-select" class="task-select workflow-select" title="Chọn nhanh 4 Workflow liên phòng ban"></select>
+        <button id="run-workflow-btn" class="hud-btn active">▶ Chạy</button>
+        <span class="row-divider"></span>
+        <select id="target-agent-select" class="task-select"></select>
+        <input
+          id="task-input"
+          class="task-input"
+          type="text"
+          placeholder="Nhập lệnh cho Agent hoặc NOVA Director..."
+        />
+        <button id="send-task-btn" class="hud-btn active">Gửi</button>
+      </div>
+    </section>
+
+    <div id="dept-modal" class="dept-modal hidden">
+      <div class="dept-modal-card">
+        <div class="dept-modal-header">
+          <div>
+            <div class="brand-title">HỆ THỐNG NGHIỆP VỤ 7 PHÒNG BAN — NOVA ENTERPRISE</div>
+            <div class="brand-subtitle">Dữ liệu thực thi trong phiên (tự cập nhật theo từng bước Workflow)</div>
+          </div>
+          <button id="dept-modal-close" class="hud-btn">✕ Đóng</button>
+        </div>
+        <div id="dept-modal-tabs" class="dept-modal-tabs"></div>
+        <div id="dept-modal-body" class="dept-modal-body"></div>
+      </div>
+    </div>
+
+    <div id="zalo-modal" class="dept-modal hidden">
+      <div class="dept-modal-card zalo-modal-card">
+        <div class="dept-modal-header">
+          <div>
+            <div class="brand-title">💬 KẾT NỐI ZALO BOT PLATFORM API</div>
+            <div class="brand-subtitle">Gửi báo cáo bảo mật qua Netlify Serverless Function (không lộ Bot Token)</div>
+          </div>
+          <button id="zalo-modal-close" class="hud-btn">✕ Đóng</button>
+        </div>
+
+        <div id="zalo-env-status" class="dept-note">Đang kiểm tra trạng thái Netlify Function...</div>
+
+        <label class="zalo-toggle-row">
+          <input id="zalo-auto-send" type="checkbox" />
+          <span>Tự động gửi báo cáo về Zalo sau khi chạy xong Workflow</span>
+        </label>
+
+        <div class="zalo-schedule-box">
+          <label class="zalo-toggle-row" style="padding:0; border:none; background:transparent;">
+            <input id="zalo-daily-schedule-enabled" type="checkbox" />
+            <span>Tự động tổng hợp &amp; gửi báo cáo cuối ngày theo khung giờ (khi tab mở)</span>
+          </label>
+          <div class="zalo-schedule-row">
+            <span>Khung giờ gửi:</span>
+            <input id="zalo-daily-schedule-time" class="zalo-time-input" type="time" value="17:30" />
+            <button type="button" class="hud-btn zalo-time-preset" data-time="17:30">17:30</button>
+            <button type="button" class="hud-btn zalo-time-preset" data-time="21:00">21:00</button>
+          </div>
+        </div>
+
+        <div class="zalo-field-group">
+          <label for="zalo-bot-token-input" class="zalo-field-label">ZALO_BOT_TOKEN (lưu cục bộ trên trình duyệt của bạn, dùng ngay khi chưa đặt biến môi trường Netlify):</label>
+          <div class="zalo-input-row">
+            <input id="zalo-bot-token-input" class="agent-direct-input" type="password" autocomplete="off" placeholder="Dán Zalo Bot Token của bạn..." />
+            <button id="zalo-toggle-token-btn" type="button" class="hud-btn">👁️ Hiện</button>
+          </div>
+        </div>
+
+        <div class="zalo-field-group">
+          <label for="zalo-chat-id-input" class="zalo-field-label">Chat ID nhận báo cáo (cá nhân hoặc nhóm Zalo — để trống sẽ dùng ZALO_CHAT_ID mặc định trên Netlify):</label>
+          <div class="zalo-input-row">
+            <input id="zalo-chat-id-input" class="agent-direct-input" type="text" placeholder="Nhập Chat ID hoặc bấm Lấy Chat ID tự động..." />
+            <button id="zalo-fetch-chats-btn" class="hud-btn">🔍 Lấy Chat ID tự động</button>
+          </div>
+        </div>
+
+        <div id="zalo-chat-list" class="zalo-chat-list"></div>
+
+        <div class="zalo-modal-actions">
+          <button id="zalo-test-btn" class="hud-btn">🧪 Gửi tin nhắn test</button>
+          <button id="zalo-save-btn" class="hud-btn active">💾 Lưu cấu hình</button>
+        </div>
+
+        <div id="zalo-modal-feedback" class="zalo-feedback hidden"></div>
+      </div>
+    </div>
+
+    <div id="ai-modal" class="dept-modal hidden">
+      <div class="dept-modal-card zalo-modal-card">
+        <div class="dept-modal-header">
+          <div>
+            <div class="brand-title">🧠 TRÍ TUỆ AI THẬT — GOOGLE GEMINI MULTI-AGENT</div>
+            <div class="brand-subtitle">Kết nối LLM thật qua Netlify Function (hỗ trợ bộ nhớ hội thoại &amp; phân rã lệnh tự do)</div>
+          </div>
+          <button id="ai-modal-close" class="hud-btn">✕ Đóng</button>
+        </div>
+
+        <div id="ai-env-status" class="dept-note">Đang kiểm tra trạng thái AI Brain Function...</div>
+
+        <label class="zalo-toggle-row">
+          <input id="ai-enabled-chk" type="checkbox" checked />
+          <span>Bật Trí tuệ AI thật (Gemini API) cho 7 AI Agent khi nhập lệnh tự do</span>
+        </label>
+
+        <div class="zalo-field-group">
+          <label for="ai-model-select" class="zalo-field-label">Mô hình Gemini sử dụng:</label>
+          <select id="ai-model-select" class="agent-direct-input">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng · Mới nhất &amp; Miễn phí)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash (Thông minh · Cân bằng)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu · Chiến lược phức tạp)</option>
+          </select>
+        </div>
+
+        <div class="zalo-field-group">
+          <label for="ai-api-key-input" class="zalo-field-label">
+            GEMINI_API_KEY (lưu cục bộ trên trình duyệt của bạn, lấy miễn phí tại
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>):
+          </label>
+          <div class="zalo-input-row">
+            <input id="ai-api-key-input" class="agent-direct-input" type="password" autocomplete="off" placeholder="Dán Gemini API Key (AIza...)..." />
+            <button id="ai-toggle-key-btn" type="button" class="hud-btn">👁️ Hiện</button>
+          </div>
+        </div>
+
+        <div class="zalo-field-group">
+          <label for="ai-elevenlabs-key-input" class="zalo-field-label">
+            🎙️ ElevenLabs API Key (Tùy chọn — để Tour 3D đọc bằng <strong>giọng nam Adam thật</strong> chuẩn video AI, lấy miễn phí tại
+            <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">ElevenLabs</a>):
+          </label>
+          <input id="ai-elevenlabs-key-input" class="agent-direct-input" type="password" autocomplete="off" placeholder="Dán ElevenLabs API Key (sk_...) — bỏ trống sẽ dùng giọng Tiếng Việt miễn phí..." />
+        </div>
+
+        <div class="zalo-modal-actions">
+          <button id="ai-clear-memory-btn" type="button" class="hud-btn">🧹 Xóa bộ nhớ phiên</button>
+          <button id="ai-test-btn" type="button" class="hud-btn">🧪 Kiểm tra Gemini</button>
+          <button id="ai-save-btn" type="button" class="hud-btn active">💾 Lưu cấu hình AI</button>
+        </div>
+
+        <div id="ai-modal-feedback" class="zalo-feedback hidden"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js?v=tts-vi-2"></script>
+  </body>
+</html>
